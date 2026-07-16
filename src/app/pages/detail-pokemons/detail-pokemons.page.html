@@ -1,0 +1,84 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/list-pokemons" />
+    </ion-buttons>
+    <ion-title class="ion-text-capitalize">{{ pokemon?.name || 'Detalle' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  @if(pokemon){
+    <div class="ion-text-center ion-padding-top">
+      <ion-text class="pokemon-id">#{{ pokemon.id.toString().padStart(3, '0') }}</ion-text>
+      <ion-img class="pokemon-sprite" [src]="pokemon.sprite" />
+      <ion-text class="pokemon-name ion-text-capitalize">
+        <h1>{{ pokemon.name }}</h1>
+      </ion-text>
+
+      <!-- Tipos -->
+      <div class="types">
+        <ion-chip>
+          <ion-img [src]="'assets/img/' + pokemon.type1 + '.gif'" />
+          <ion-label class="ion-text-capitalize">{{ pokemon.type1 }}</ion-label>
+        </ion-chip>
+        @if(pokemon.type2){
+          <ion-chip>
+            <ion-img [src]="'assets/img/' + pokemon.type2 + '.gif'" />
+            <ion-label class="ion-text-capitalize">{{ pokemon.type2 }}</ion-label>
+          </ion-chip>
+        }
+      </div>
+    </div>
+
+    <!-- Altura y peso -->
+    <ion-list class="info-list" inset="true">
+      <ion-item>
+        <ion-label>Altura</ion-label>
+        <ion-text slot="end">{{ pokemon.height / 10 }} m</ion-text>
+      </ion-item>
+      <ion-item>
+        <ion-label>Peso</ion-label>
+        <ion-text slot="end">{{ pokemon.weight / 10 }} kg</ion-text>
+      </ion-item>
+    </ion-list>
+
+    <!-- Habilidades -->
+    <ion-list class="info-list" inset="true">
+      <ion-item-divider>
+        <ion-label>Habilidades</ion-label>
+      </ion-item-divider>
+      @for(ability of pokemon.abilities; track ability){
+        <ion-item>
+          <ion-label class="ion-text-capitalize">{{ ability }}</ion-label>
+        </ion-item>
+      }
+      @if(pokemon.hiddenAbility){
+        <ion-item>
+          <ion-label class="ion-text-capitalize">{{ pokemon.hiddenAbility }}</ion-label>
+          <ion-badge slot="end">Oculta</ion-badge>
+        </ion-item>
+      }
+    </ion-list>
+
+    <!-- Estadisticas -->
+    <ion-list class="info-list" inset="true">
+      <ion-item-divider>
+        <ion-label>Estadisticas</ion-label>
+      </ion-item-divider>
+      @for(stat of statsList; track stat.key){
+        <ion-item>
+          <ion-label>{{ stat.label }}</ion-label>
+          <ion-text slot="end">{{ pokemon | getStat: stat.key }}</ion-text>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-progress-bar
+            [value]="(pokemon | getStat: stat.key) / MAX_STAT"
+          />
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+</ion-content>
